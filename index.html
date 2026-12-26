@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XofxjQb/5M1GpeDw0PXJm8kYr/xxz45lBJeDV90oRzo='; style-src 'sha256-vU+fcY0L68qrijtbGVavsrm/opJpI538S9vgFFPy24o='; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retour</title>
+<style>
+:root{color-scheme:light dark;--fond:#f7f1e6;--panneau:#fff;--texte:#26231f;--bouton:#26231f;--sur:#fff}
+@media(prefers-color-scheme:dark){:root{--fond:#1b1917;--panneau:#292623;--texte:#f3ede3;--bouton:#f3ede3;--sur:#1b1917}}
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:var(--fond);color:var(--texte);font:18px/1.45 system-ui,sans-serif}
+main{margin:20px;padding:28px 24px;max-width:380px;border-radius:28px;background:var(--panneau);text-align:center}
+h1{margin:0 0 8px;font-size:26px}p{margin:0}
+a{display:block;margin-top:24px;padding:20px;border-radius:20px;background:var(--bouton);color:var(--sur);font-weight:600;text-decoration:none}
+a[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="titre">Rien à faire ici</h1>
+<p id="texte">Cette page sert seulement à revenir dans l’application.</p>
+<a id="retour" hidden>Retourner dans l’application</a>
+</main>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search), garder = new URLSearchParams();
+  ['code', 'state', 'error', 'error_description'].forEach(function (n) {
+    var v = p.get(n);
+    if (v && v.length < 4000) garder.set(n, v);
+  });
+  history.replaceState(null, '', location.pathname);
+  if (!garder.has('state')) return;
+  var ok = garder.has('code'), b = document.getElementById('retour');
+  document.getElementById('titre').textContent = ok ? 'Accord reçu' : 'Accord non donné';
+  document.getElementById('texte').textContent = ok
+    ? 'Dernière étape : touchez le bouton.'
+    : 'La banque n’a pas donné son accord. Touchez le bouton pour revenir.';
+  b.href = 'macompta://retour?' + garder.toString().replace(/\+/g, '%20');
+  b.hidden = false;
+})();
+</script>
+</body>
+</html>
